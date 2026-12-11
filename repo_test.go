@@ -55,9 +55,9 @@ var allowedFiles = map[string]string{
 
 // Exact snippets that may appear inside otherwise English files.
 var allowedSnippets = map[string][]string{
-	"README.md":           {"[한국어](README.ko.md)", "(English · 한국어)"}, // language switch link; language selector label
-	"docs/TRANSLATING.md": {"`한국어`"},                                  // example of a language's own name
-	"pkg/i18n/README.md":  {"{ko 한국어}"},                               // sample output of i18n.Languages()
+	"README.md":           {`<a href="README.ko.md">한국어</a>`, "(English · 한국어)"}, // language switch link; language selector label
+	"docs/TRANSLATING.md": {"`한국어`"},                                             // example of a language's own name
+	"pkg/i18n/README.md":  {"{ko 한국어}"},                                          // sample output of i18n.Languages()
 }
 
 // In *_test.go files Hangul is allowed inside string/char literals only: it is
