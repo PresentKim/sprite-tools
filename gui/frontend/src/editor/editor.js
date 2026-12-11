@@ -1509,23 +1509,27 @@ export function createEditor(host, hooks, opts = {}) {
     if (showToast) hooks.toast(tr(sel ? 'toast.copied_selection' : 'toast.copied_all', { w: clip.w, h: clip.h }));
   }
 
-  function deleteSelection() {
+  // Clear the selected pixels, then drop the selection (cut keeps it, as before).
+  function deleteSelection(keepSel = false) {
     if (!S.doc || S.cur || S.fx) return;
     const d = S.doc;
-    if (S.float) { S.float.pix.fill(0); S.float.off = null; commitFloat(); return; }
-    const sel = d.sel;
-    if (!sel) return;
-    S.cur = newStroke('delete', 0);
-    for (let y = 0; y < sel.h; y++) {
-      for (let x = 0; x < sel.w; x++) if (sel.mask[y * sel.w + x]) setIdx((sel.y + y) * d.w + sel.x + x, 0);
+    if (S.float) { S.float.pix.fill(0); S.float.off = null; commitFloat(); }
+    else {
+      const sel = d.sel;
+      if (!sel) return;
+      S.cur = newStroke('delete', 0);
+      for (let y = 0; y < sel.h; y++) {
+        for (let x = 0; x < sel.w; x++) if (sel.mask[y * sel.w + x]) setIdx((sel.y + y) * d.w + sel.x + x, 0);
+      }
+      endStroke();
     }
-    endStroke();
+    if (!keepSel) setSelection(null);
   }
 
   function cutSelection() {
     if (busy() || !(S.doc.sel || S.float)) return;
     copySelection(false);
-    deleteSelection();
+    deleteSelection(true);
     hooks.toast(tr('toast.cut'));
   }
 
