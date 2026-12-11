@@ -63,6 +63,7 @@ const TOOLS = [
 ];
 const toolTip = (tool) => `${tr(`editor.tool.${tool.id}`)} (${tool.key})${tool.extra ? ` — ${tr(`editor.tool.${tool.id}.extra`)}` : ''}`;
 const SELECT_TOOLS = ['select', 'move'];
+const RAW_UPDATE = 'onpointerrawupdate' in window;
 
 const defaultPrefs = {
   tool: 'pencil', size: 1, shape: 'square', pixelPerfect: true, fillMode: 'contiguous', tolerance: 0,
@@ -1225,13 +1226,14 @@ export function createEditor(host, hooks, opts = {}) {
     showProbe(x, y);
     if (dr) {
       if (dr.kind === 'free') {
-        // Use every intermediate position the browser merged into this event so fast strokes follow the real path.
-        const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+        // Without pointerrawupdate, use every intermediate position the browser merged into this event so fast strokes
+        // follow the real path. With it, the stroke was already painted there cell by cell (this call then adds nothing).
+        const evs = !RAW_UPDATE && e.getCoalescedEvents ? e.getCoalescedEvents() : [];
         if (evs.length > 1) for (const ce of evs) { const p = toDoc(ce, rect); freehandTo(p.x, p.y); }
         else freehandTo(x, y);
         render();
       }
-      else if (dr.kind === 'shape') { dr.x = x; dr.y = y; drawShape(x, y, e.shiftKey); }
+      else if (dr.kind === 'shape') { if (dr.x !== x || dr.y !== y) { dr.x = x; dr.y = y; drawShape(x, y, e.shiftKey); } }
       else if (dr.kind === 'picker') pick(x, y, dr.button);
       else if (dr.kind === 'select') {
         dr.x1 = clamp(x, 0, d.w - 1); dr.y1 = clamp(y, 0, d.h - 1);
@@ -1259,7 +1261,15 @@ export function createEditor(host, hooks, opts = {}) {
     S.drag = null;
     R.view.classList.remove('panning');
     try { R.view.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
-    if (dr.kind === 'free' || dr.kind === 'shape') endStroke();
+    if (dr.kind === 'free' || dr.kind === 'shape') {
+      // Finish at the release point, so the last cell the outline showed is always part of the stroke.
+      if (e.type === 'pointerup' && S.cur) {
+        const { x, y } = toDoc(e);
+        if (dr.kind === 'free') freehandTo(x, y);
+        else if (dr.x !== x || dr.y !== y) drawShape(x, y, e.shiftKey);
+      }
+      endStroke();
+    }
     else if (dr.kind === 'select') {
       const d = S.doc;
       if (!dr.moved) { if (dr.mode === 'replace') setSelection(null); } // a plain click = deselect
@@ -1321,14 +1331,17 @@ export function createEditor(host, hooks, opts = {}) {
   R.view.addEventListener('pointerdown', onPointerDown);
   R.view.addEventListener('pointermove', onPointerMove);
   // pointerrawupdate is delivered as soon as the mouse moves (pointermove waits for the next frame), so moving the
-  // brush outline here removes most of the lag between the system cursor and the outline. Drawing stays in pointermove.
-  if ('onpointerrawupdate' in window) {
+  // brush outline here removes most of the lag between the system cursor and the outline. A stroke is painted from the
+  // same positions, so every cell the outline passes over is painted (the outline never runs ahead of the stroke).
+  if (RAW_UPDATE) {
     R.view.addEventListener('pointerrawupdate', (e) => {
       const dr = S.drag;
       if (!S.doc || (dr && dr.kind !== 'free' && dr.kind !== 'shape')) return;
       const p = toDoc(e);
       if (S.hover && S.hover.x === p.x && S.hover.y === p.y) return;
       S.hover = p;
+      if (dr && dr.kind === 'free' && S.cur) { freehandTo(p.x, p.y); render(); }
+      else if (dr && dr.kind === 'shape' && S.cur) { dr.x = p.x; dr.y = p.y; drawShape(p.x, p.y, e.shiftKey); return; }
       updateCursor();
     });
   }
