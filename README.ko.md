@@ -1,33 +1,79 @@
 <p align="center"><img src="docs/logo/logo-256.png" width="128" height="128" alt="Sprite Tools 로고: 무지개 슬라임 고양이"></p>
 
-# sprite-tools
+<h1 align="center">Sprite Tools</h1>
 
-[English](README.md) | 한국어
+<p align="center">
+  <b>픽셀 아트 PNG 수백 장을 한 번에 정리하고, 색을 바꾸고, 크기를 맞추고, 검토합니다.</b><br>
+  같은 처리 코드를 쓰는 데스크톱 앱과 명령줄 도구입니다.
+</p>
 
-픽셀 아트 PNG를 일괄 처리하는 도구입니다. 명령줄(CLI)과 GUI 두 가지로 쓸 수 있으며, 둘은 같은 처리 코드를 공유합니다.
+<p align="center">
+  <a href="https://github.com/PresentKim/sprite-tools/releases/latest"><img src="https://img.shields.io/github/v/release/PresentKim/sprite-tools?label=download&color=4c8dff" alt="최신 릴리스"></a>
+  <a href="https://github.com/PresentKim/sprite-tools/actions/workflows/ci.yml"><img src="https://github.com/PresentKim/sprite-tools/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078d6" alt="Windows 10/11">
+  <img src="https://img.shields.io/badge/Go-1.25-00add8" alt="Go 1.25">
+</p>
 
-```
-go build -o sprite-tools.exe .
-sprite-tools help
-```
+<p align="center">
+  <a href="https://github.com/PresentKim/sprite-tools/releases/latest"><b>Windows용 내려받기</b></a>
+  &nbsp;·&nbsp; <a href="#빠른-시작">빠른 시작</a>
+  &nbsp;·&nbsp; <a href="#명령줄">명령줄</a>
+  &nbsp;·&nbsp; <a href="README.md">English</a> | 한국어
+</p>
 
-## GUI
+<p align="center"><img src="docs/screenshots/ko/batch-preview.gif" alt="일괄 처리: 병합 강도 슬라이더를 움직이면 미리보기가 바로 바뀌고, 다른 파일을 골라 봅니다"></p>
 
-`gui/` 폴더에 [Wails](https://wails.io) 기반 데스크톱 앱이 있습니다.
+## 왜 Sprite Tools 인가
 
-| 일괄 처리 | 편집기 |
+업스케일러나 내보내기, 생성기를 거친 픽셀 아트는 깔끔하게 나오는 일이 드뭅니다. 거의 같은 색이 잔뜩 섞여 있거나, 픽셀이 4배로 커져 있거나, 구석에 점 하나가 남아 있거나, 시트를 잘라야 합니다. 그림판에서 한 장씩 고치기에는 너무 느립니다.
+
+- **옵션 하나를 모든 파일에.** 명령을 고르고 한 장으로 전후 미리보기를 보며 맞춘 다음, 목록 전체에 실행합니다.
+- **픽셀은 픽셀 그대로.** 미리보기는 정수 배율로만 확대하고, 크기 조절은 최근접 방식이며, 편집기는 인덱스 PNG를 다시 인덱스 PNG로 저장합니다.
+- **잃어버리는 것이 없습니다.** 덮어쓰기 전에 원본을 백업할 수 있고, 지운 파일은 되돌릴 수 있는 휴지통 폴더로 가며, 끝난 실행도 한 번에 되돌릴 수 있습니다.
+
+## 창 하나, 모드 셋
+
+| [일괄 처리](#일괄-처리) | [편집기](#편집기) | [검토](#검토) |
+| --- | --- | --- |
+| 명령 10가지 중 하나를 파일·폴더 목록 전체에 실행합니다. 고른 파일은 바로 미리 봅니다. | 여러 파일을 연달아 고치도록 만든 픽셀 편집기입니다. 탭, 파일 띠, `PageDown` 으로 다음 파일. | 수천 장을 한 장씩 넘기며 고치거나, 남기거나, 지웁니다. 진행 상황은 기억됩니다. |
+
+## 할 수 있는 일
+
+아래 예시는 모두 왼쪽 이미지에 실제 `sprite-tools` 명령을 실행해 만든 결과입니다.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/gallery/reduce.png" alt="reduce: 얼룩진 슬라임이 깔끔한 5색 슬라임이 됨"><br><b><code>reduce</code></b> 거의 같은 색을 합칩니다. 이 슬라임은 131색에서 5색이 되었습니다.</td>
+    <td width="50%"><img src="docs/gallery/recolor.png" alt="recolor: 보라색 물약을 초록 4색 팔레트로 다시 칠함"><br><b><code>recolor</code></b> Lospec 팔레트나 직접 만든 팔레트 PNG의 색으로 다시 칠합니다.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/gallery/extract.png" alt="extract: 하트와 거기서 뽑은 다섯 색"><br><b><code>extract</code></b> 이미지의 색을 많이 쓴 순서대로 팔레트 PNG로 뽑습니다.</td>
+    <td><img src="docs/gallery/downscale.png" alt="downscale: 4배로 커진 동전을 원래 크기로 줄임"><br><b><code>downscale</code></b> 확대된 픽셀 아트를 1:1로 되돌립니다. 배율은 자동으로 찾습니다.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/gallery/upscale.png" alt="upscale: 작은 보석을 선명하게 4배 확대"><br><b><code>upscale</code></b> 흐려지지 않게 정수 배율(2배~32배)로 키웁니다.</td>
+    <td><img src="docs/gallery/trim.png" alt="trim: 32x32 캔버스의 검을 15x15로 자름"><br><b><code>trim</code></b> 투명한 바깥 여백을 잘라냅니다. 여기서는 32×32가 15×15가 되었습니다.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/gallery/despeckle.png" alt="despeckle: 버섯 주변의 점 아홉 개가 사라짐"><br><b><code>despeckle</code></b> 떨어져 있는 작은 얼룩만 지우고 그림은 그대로 둡니다.</td>
+    <td><img src="docs/gallery/slice.png" alt="slice: 4프레임 띠를 프레임별로 자름"><br><b><code>slice</code></b> 스프라이트 시트를 번호 붙은 프레임 파일로 자릅니다.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/gallery/pack.png" alt="pack: 프레임 네 장을 2x2 시트로 합침"><br><b><code>pack</code></b> 프레임들을 이름의 숫자 순서대로 한 장의 시트로 합칩니다.</td>
+    <td><b><code>index</code></b> 0번 색을 투명으로 고정한 인덱스(팔레트) PNG로 바꿉니다. 겉보기는 같아서 예시 그림은 없지만, 팔레트 PNG가 필요한 도구나 엔진에서 바로 읽을 수 있습니다.</td>
+  </tr>
+</table>
+
+## 일괄 처리
+
+PNG 파일이나 폴더를 창에 끌어다 놓고, 위쪽 탭에서 명령을 고른 뒤, 원본과 결과를 나란히 보며 옵션을 맞춥니다. 옵션을 바꾸면 미리보기가 바로 다시 그려집니다.
+
+| 색상 줄이기 | 시트 합치기 |
 | --- | --- |
-| ![일괄 처리 - 색상 줄이기](docs/screenshots/ko/batch-reduce.png) | ![편집기](docs/screenshots/ko/editor.png) |
+| ![색상 줄이기를 고른 일괄 처리 화면](docs/screenshots/ko/batch-reduce.png) | ![시트 합치기를 고른 일괄 처리 화면](docs/screenshots/ko/batch-pack.png) |
 
-![일괄 처리 - 시트 합치기](docs/screenshots/ko/batch-pack.png)
-
-```
-cd gui
-wails build        # → gui/build/bin/sprite-tools-gui.exe
-wails dev          # 개발 모드 (화면 수정 시 자동 갱신)
-```
-
-앱 아이콘(`.exe`, 작업 표시줄), 앱 안 로고, README 로고는 모두 16×16 픽셀 아트 원본 하나(`docs/logo/logo-16.png`)에서 만듭니다. 원본을 고친 뒤 저장소 루트에서 `go run ./tools/icongen`을 실행하면 모든 크기가 다시 만들어집니다.
+<details>
+<summary><b>일괄 처리 기능 전체</b></summary>
 
 - PNG 파일이나 폴더를 창에 끌어다 놓아 추가 (하위 폴더 포함 여부 선택)
 - 위쪽 탭: 색상 줄이기 · 팔레트 적용 · 인덱스 PNG · 팔레트 추출 | 1:1 축소 · 확대 · 여백 자르기 · 조각 지우기 | 프레임 자르기 · 시트 합치기
@@ -44,11 +90,23 @@ wails dev          # 개발 모드 (화면 수정 시 자동 갱신)
 - 진행률 표시, 취소(Esc), 결과 폴더 열기
 - 단축키: `Ctrl+Enter` 실행, `Esc` 취소/닫기, `Alt+1~9`, `Alt+0`(열 번째) 탭 순서대로 명령 전환, `↑/↓` 파일 이동, `Delete` 목록에서 제거, `Ctrl+F` 파일 필터, `Space` 누르는 동안 원본 비교, `Ctrl+휠` 확대, `F1`/`?` 단축키 도움말 (상단 `?` 버튼도 같음)
 - 설정은 다음 실행 때도 유지됩니다
-- 언어: 위쪽 막대 오른쪽의 언어 선택(English · 한국어)에서 바꿉니다. 처음 실행하면 영어이고(운영체제 언어는 따르지 않음) 선택은 다음 실행 때도 유지됩니다. 화면 글자뿐 아니라 처리 결과 메시지·오류·파일 선택 대화상자 같은 Go 쪽 문구도 함께 바뀝니다
 
-### 편집기
+</details>
 
-위쪽 `편집기` 탭(또는 `Ctrl+2`)에서 PNG 를 직접 고칠 수 있습니다. 여러 파일을 열어 두고 연달아 고치는 작업을 염두에 두었으며, 왼쪽 파일 띠에서 고르거나 목록의 파일을 더블클릭하거나 `열기…` / `새로 만들기` 로 시작합니다. 픽셀은 Go에서 정밀한 RGBA로 읽고 쓰며, 원본이 인덱스 PNG였고 색이 256개 이하면 저장할 때도 인덱스 PNG(팔레트 순서 유지)로 저장합니다.
+## 편집기
+
+`편집기` 탭(또는 `Ctrl+2`)에서 픽셀을 직접 고칩니다. 여러 파일을 연달아 고치도록 만들었습니다. 마법봉을 고르고, 남은 얼룩을 클릭하고, `Delete` 를 누른 뒤 `PageDown` 으로 다음 파일로 넘어갑니다.
+
+![편집기: 마법봉으로 슬라임 주변의 얼룩을 지우고 PageDown 으로 다음 파일을 엶](docs/screenshots/ko/editor-wand.gif)
+
+픽셀은 Go에서 정밀한 RGBA로 읽고 쓰며, 원본이 인덱스 PNG였고 색이 256개 이하면 저장할 때도 인덱스 PNG(팔레트 순서 유지)로 저장합니다.
+
+<details>
+<summary><b>도구, 메뉴, 팔레트</b></summary>
+
+![버섯 이미지를 열고 이미지 팔레트를 띄운 편집기](docs/screenshots/ko/editor.png)
+
+왼쪽 파일 띠에서 고르거나, 목록의 파일을 더블클릭하거나, `열기…` / `새로 만들기` 로 시작합니다.
 
 - 도구: 연필(`B`) · 지우개(`E`) · 채우기(`G`, 이어진 영역/전체 같은 색, 허용 오차) · 스포이트(`I`, 어느 도구에서나 `Alt`+클릭) · 선(`L`) · 사각형(`U`) · 타원(`Shift+U`) · 사각형 선택(`M`) · 마법봉(`W`) · 이동(`V`). 브러시 크기 `[` `]`, 사각/원형 브러시, 픽셀 퍼펙트, 가로/세로 대칭 그리기. 왼쪽 버튼은 주 색, 오른쪽 버튼은 보조 색(`X` 로 교체)
 - 선택 영역: 드래그로 선택, `Shift` 더하기 · `Alt` 빼기(마스크 방식이라 모양이 사각형이 아니어도 됨), `Ctrl+A` 전체 · `Ctrl+D` 해제 · `Ctrl+Shift+I` 반전, 움직이는 점선 윤곽선. 선택이 있으면 모든 그리기 도구가 선택된 픽셀만 바꿉니다
@@ -60,7 +118,10 @@ wails dev          # 개발 모드 (화면 수정 시 자동 갱신)
 - 보기: 확대/축소(`Ctrl+휠`, `+` `-`, `0` 맞춤, `1` 100%), `Space`+드래그 이동, 픽셀 격자(`#`), 타일 격자, 내비게이터
 - 파일: `Ctrl+O` 열기 · `Ctrl+N` 새로 만들기 · `Ctrl+S` 저장 · `Ctrl+Shift+S` 다른 이름으로(덮어쓰기 전 원본 백업 선택 가능). `Ctrl+Z` / `Ctrl+Y` 로 실행 취소(문서마다 최대 200단계)
 
-#### 여러 파일 연속 작업
+</details>
+
+<details>
+<summary><b>여러 파일 연속 작업</b></summary>
 
 - 문서(탭): 열어 둔 이미지마다 픽셀·크기·실행 취소 기록·선택·확대/위치·저장 상태를 따로 가지므로, 저장하지 않고도 즉시 오갈 수 있습니다. 도구·색·도구 옵션·팔레트·격자 설정은 모든 문서가 공유합니다. 캔버스 위 탭에는 이름, 저장하지 않은 변경 표시(●), 닫기(×)가 있고 가운데 버튼·`Ctrl+W` 로 닫습니다(고친 문서는 저장 / 저장 안 함 / 취소를 물음). `Ctrl+Tab` / `Ctrl+Shift+Tab` 으로 탭을 순환하고, 탭이 많으면 가로로 스크롤되며 현재 탭이 항상 보입니다. `정리` 버튼은 수정하지 않은 탭을 한꺼번에 닫습니다. 문서를 바꿀 때 떠 있는 층은 확정됩니다
 - 미리보기 탭: 파일 띠에서 클릭하거나 `PageDown` 등으로 연 파일은 이탤릭 `미리보기 탭` 이 됩니다. 수정하지 않았다면 다음에 같은 방식으로 여는 파일이 그 탭을 대신하므로 파일 100개를 훑어도 탭이 쌓이지 않습니다. 고치면(떠 있는 층 포함) 자동으로 고정되어 계속 남고, 탭이나 파일 띠 항목을 더블클릭해도 고정됩니다. `열기…`·`새로 만들기` 로 연 문서는 처음부터 고정됩니다
@@ -70,11 +131,13 @@ wails dev          # 개발 모드 (화면 수정 시 자동 갱신)
 - 실행 취소 기록은 열린 문서가 메모리 256MB 를 나눠 씁니다. 넘치면 가장 오래 쓰지 않은 문서의 오래된 단계부터 버리며(저장 상태는 유지), 문서마다 최대 200단계입니다
 - 창을 닫을 때는 `저장하지 않은 문서 N개` 로 한 번 더 확인하고, 상단 `편집기` 탭의 ●도 하나라도 고친 문서가 있으면 켜집니다
 
-### 검토 모드
+</details>
 
-![검토 모드](docs/screenshots/ko/review.png)
+## 검토
 
-상단의 `검토` 탭(또는 `Ctrl+3`)으로 **수천 장**의 이미지를 빠르게 훑습니다. 보고, 필요하면 고치고, 괜찮으면 넘기고, 나쁜 것은 지웁니다. 일괄 처리 목록(오류 파일 제외, 이름 필터 적용)을 검토하며, `폴더 열기…` 로 다른 폴더를 열 수도 있습니다. 한 번에 이미지 하나를 보여 주고, 편집기의 도구·효과·팔레트를 그대로 쓸 수 있으며, 진행 막대, 카운터(확인 / 수정 / 삭제), 현재 이미지 주변의 썸네일 필름 띠(클릭하면 이동)가 있습니다.
+`검토` 탭(또는 `Ctrl+3`)으로 **수천 장**의 이미지를 빠르게 훑습니다. 보고, 필요하면 고치고, 괜찮으면 넘기고, 나쁜 것은 지웁니다. 일괄 처리 목록을 검토하거나, `폴더 열기…` 로 다른 폴더를 열 수 있습니다.
+
+![검토 모드: 이미지를 넘기다 망가진 한 장을 지우고, 얼룩 하나를 고친 뒤 계속 넘김](docs/screenshots/ko/review-flow.gif)
 
 | 키 | 동작 |
 |---|---|
@@ -86,17 +149,64 @@ wails dev          # 개발 모드 (화면 수정 시 자동 갱신)
 | `Home` `End` `Ctrl+G` | 처음 · 마지막 이미지 · 번호로 이동 |
 | `Ctrl+O` | 폴더 열기 |
 
+<details>
+<summary><b>검토 모드 더 보기</b></summary>
+
+![이미지 아홉 장을 검토한 뒤의 검토 모드](docs/screenshots/ko/review.png)
+
+일괄 처리 목록(오류 파일 제외, 이름 필터 적용)을 검토합니다. 한 번에 이미지 하나를 보여 주고, 편집기의 도구·효과·팔레트를 그대로 쓸 수 있으며, 진행 막대, 카운터(확인 / 수정 / 삭제), 현재 이미지 주변의 썸네일 필름 띠(클릭하면 이동)가 있습니다.
+
 선택 영역이 있으면 방향키는 계속 선택을 밀어 주고, 도구 키(`B E G I L U M W V X [ ]`)도 그대로 동작합니다. `안 본 것만` 을 켜면 이미 확인한 이미지는 건너뜁니다.
 
 - **출력 폴더.** 막대의 `출력 폴더…` 로 폴더를 지정하면 검토하는 동안 원본 폴더가 비워집니다. 확인한 이미지는 (고친 내용을 저장한 뒤) 검토 중인 폴더 기준의 하위 폴더 경로를 유지한 채 출력 폴더로 옮겨지고, 삭제한 이미지는 지금처럼 임시 휴지통으로 갑니다. 결국 원본 폴더에는 아직 검토하지 않은 이미지만 남습니다. 출력 폴더에 같은 이름이 있으면 `-1`, `-2` ... 를 붙여 아무것도 덮어쓰지 않으며, 다른 드라이브로 옮길 때는 복사한 뒤 원본을 지웁니다. `해제` 를 누르면 다시 옮기지 않고 확인 표시만 합니다.
-- **삭제는 안전합니다.** 삭제한 파일은 그 옆의 숨김 폴더 `.sprite-tools-trash` 로 옮겨집니다(즉시 처리, 되돌릴 수 있음, 폴더 스캔에서 제외). 앱은 영구 삭제를 하지 않습니다. 검토 모드를 떠날 때 Windows 휴지통으로 옮길지 묻고(`휴지통으로 이동` / `나중에` / `보기`), 막대의 `삭제한 파일 휴지통으로 (N)` 버튼으로 언제든 같은 일을 할 수 있습니다. Windows 가 휴지통에 넣지 못하는 파일은 없애기 전에 먼저 묻습니다.
 - **백업.** `덮어쓰기 전 백업`(막대에 표시됨)이 켜져 있으면 고친 이미지를 원본에 저장할 때마다 백업이 만들어집니다. 수천 장을 고치면 `.sprite-tools-backup` 폴더에 백업도 수천 개가 쌓이므로, 필요 없으면 끄세요.
 - **진행 상황은 기억됩니다.** 폴더(파일들의 공통 폴더)마다 앱의 로컬 저장소에 확인·수정한 이미지, 삭제 개수, 위치를 저장합니다. 같은 폴더를 다시 열면 마지막 위치에서 자동으로 이어 시작하며(알림의 `처음부터`), `진행 초기화` 로 지울 수 있습니다.
 - 속도: 다음·이전 이미지는 미리 읽어 두고, 파일 목록(일괄 처리 목록, 편집기 파일 띠, 필름 띠)은 보이는 줄만 그리므로 3,000개가 넘어도 빠릿합니다.
 
-빌드에는 Go, Node.js, Wails CLI(`go install github.com/wailsapp/wails/v2/cmd/wails@latest`)가 필요하며, 실행에는 WebView2(Windows 10/11 기본 포함)가 필요합니다.
+</details>
 
-## 명령
+## 기본이 안전합니다
+
+- **덮어쓰기 전 백업.** 앱은 원본을 먼저 그 옆의 숨김 폴더 `.sprite-tools-backup/<실행 시각>/` 에 복사해 두고(기본 켜짐), 실행 후 알림의 `되돌리기` 로 한 번에 되돌릴 수 있습니다. CLI는 `-backup` 으로 같은 일을 합니다.
+- **삭제는 되돌릴 수 있습니다.** 검토 모드에서 지운 파일은 그 옆의 숨김 폴더 `.sprite-tools-trash` 로 옮겨지며, 앱은 영구 삭제를 하지 않습니다. 검토 모드를 떠날 때 Windows 휴지통으로 옮길지 묻고(`휴지통으로 이동` / `나중에` / `보기`), 막대의 `삭제한 파일 휴지통으로 (N)` 버튼으로 언제든 같은 일을 할 수 있습니다. Windows 가 휴지통에 넣지 못하는 파일은 없애기 전에 먼저 묻습니다.
+- **원본을 지킵니다.** 출력이 원본과 같은 경로가 되면 실패로 처리하고, 저장은 임시 파일을 거치며, 같은 접미사로 만든 이전 실행 결과는 입력에서 뺍니다.
+- **실행 전에 확인합니다.** 앱의 모든 명령은 미리보기를 보여 주고, CLI의 `-n` 은 아무것도 쓰지 않고 대상과 출력 경로만 보여 줍니다.
+
+## 빠른 시작
+
+1. [최신 릴리스](https://github.com/PresentKim/sprite-tools/releases/latest)에서 `sprite-tools-<버전>-windows-amd64.zip` 을 내려받아 압축을 풉니다.
+2. 앱은 `sprite-tools-gui.exe`, 명령줄은 터미널에서 `sprite-tools.exe` 를 씁니다.
+3. PNG 폴더를 창에 끌어다 놓고 명령을 고릅니다.
+
+앱 실행에는 WebView2가 필요하며, Windows 10/11에는 기본으로 들어 있습니다.
+
+<details>
+<summary><b>소스에서 빌드</b></summary>
+
+빌드에는 Go, Node.js, Wails CLI(`go install github.com/wailsapp/wails/v2/cmd/wails@latest`)가 필요합니다.
+
+```
+go build -o sprite-tools.exe .   # CLI
+sprite-tools help
+
+cd gui
+wails build        # → gui/build/bin/sprite-tools-gui.exe
+wails dev          # 개발 모드 (화면 수정 시 자동 갱신)
+```
+
+`gui/` 폴더에 [Wails](https://wails.io) 기반 데스크톱 앱이 있습니다. CLI와 앱은 같은 처리 코드를 공유합니다.
+
+앱 아이콘(`.exe`, 작업 표시줄), 앱 안 로고, README 로고는 모두 16×16 픽셀 아트 원본 하나(`docs/logo/logo-16.png`)에서 만듭니다. 원본을 고친 뒤 저장소 루트에서 `go run ./tools/icongen`을 실행하면 모든 크기가 다시 만들어집니다.
+
+</details>
+
+## 명령줄
+
+```
+sprite-tools rd hero.png -t 0.08              # 색상 줄이기
+sprite-tools dsp sprites -r -min 8 -w -backup # 폴더의 얼룩을 백업과 함께 제자리에서 지우기
+sprite-tools pk frames -o sheet.png           # 프레임을 시트로 합치기
+```
 
 | 명령 | 별칭 | 설명 | 기본 출력 |
 | --- | --- | --- | --- |
@@ -114,15 +224,8 @@ wails dev          # 개발 모드 (화면 수정 시 자동 갱신)
 명령은 별칭 외에도 겹치지 않는 앞부분으로 줄여 쓸 수 있습니다 (`red` → reduce, `dow` → downscale, `de` → despeckle). `d` 는 downscale 과 despeckle 에 모두 맞아 더는 쓸 수 없고, `ds` 는 downscale · `dsp` 는 despeckle 의 별칭입니다.
 이전 이름(`simplify`, `split`, `palette`, `palette-convert`)도 계속 동작합니다.
 
-## 언어
-
-기본 언어는 영어입니다. 운영체제 언어는 자동으로 따르지 않습니다.
-
-- CLI: `--lang ko` (명령 앞뒤 어디에 써도 됨) 또는 환경 변수 `SPRITE_TOOLS_LANG=ko`. 둘 다 있으면 `--lang` 이 우선합니다. 도움말·진행 상황·요약·오류가 모두 선택한 언어로 나옵니다.
-- GUI: 위쪽 막대의 언어 선택. 선택은 저장되어 다음 실행 때도 유지됩니다.
-- 언어 추가: [docs/TRANSLATING.md](docs/TRANSLATING.md)를 보세요 (영어 문서). 번역 파일(JSON) 두 개를 더하면 됩니다.
-
-## 공통 옵션
+<details>
+<summary><b>공통 옵션</b></summary>
 
 `pack` 을 뺀 파일별 명령(reduce, recolor, index, extract, downscale, upscale, trim, despeckle)에 해당합니다.
 
@@ -141,7 +244,10 @@ wails dev          # 개발 모드 (화면 수정 시 자동 갱신)
 이전 실행의 출력 파일(같은 접미사)은 자동으로 대상에서 제외되며, 저장은 임시 파일을 거쳐 원자적으로 이뤄집니다.
 처리 중 실패한 파일이 있으면 종료 코드 1, 잘못된 사용법이면 2를 반환합니다.
 
-## pack
+</details>
+
+<details>
+<summary><b>pack</b></summary>
 
 ```
 sprite-tools pack frames -o sheet.png                   # 폴더의 모든 PNG
@@ -153,7 +259,10 @@ sprite-tools pk frames -cols 4 -gap 1 -align center -o sheet.png
 - 입력 파일을 덮어쓰는 출력은 항상 거부하고, 이미 있는 다른 파일은 `-force` 가 있어야 덮어씁니다. 폴더를 훑다가 같은 출력 파일이 잡히면 입력에서 뺍니다.
 - 완료되면 `12프레임 → 4x3 시트, 64x48` 처럼 요약을 출력합니다.
 
-## 예시
+</details>
+
+<details>
+<summary><b>예시 더 보기와 팔레트</b></summary>
 
 ```
 sprite-tools rd hero.png -t 0.08
@@ -169,3 +278,13 @@ sprite-tools rc -p otterisk-96 -n
 ```
 
 다운로드하거나 `extract -save` 로 저장한 팔레트는 사용자 폴더(`%APPDATA%\sprite-tools\palettes`)에 보관되어 CLI와 GUI가 함께 씁니다. 실행 파일 옆에 `palettes/` 폴더가 있으면 그쪽도 함께 찾습니다 (`recolor -list`).
+
+</details>
+
+## 언어
+
+앱과 CLI 모두 영어와 한국어를 지원합니다. 기본 언어는 영어이며, 운영체제 언어는 자동으로 따르지 않습니다.
+
+- 앱: 위쪽 막대 오른쪽의 언어 선택(English · 한국어). 선택은 다음 실행 때도 유지됩니다. 화면 글자뿐 아니라 처리 결과 메시지·오류·파일 선택 대화상자 같은 Go 쪽 문구도 함께 바뀝니다.
+- CLI: `--lang ko` (명령 앞뒤 어디에 써도 됨) 또는 환경 변수 `SPRITE_TOOLS_LANG=ko`. 둘 다 있으면 `--lang` 이 우선합니다. 도움말·진행 상황·요약·오류가 모두 선택한 언어로 나옵니다.
+- 언어 추가: [docs/TRANSLATING.md](docs/TRANSLATING.md)를 보세요 (영어 문서). 번역 파일(JSON) 두 개를 더하면 됩니다.
