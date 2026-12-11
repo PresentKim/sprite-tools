@@ -884,7 +884,12 @@ export function createEditor(host, hooks, opts = {}) {
     if (!d || !h || S.space || (S.drag && S.drag.kind === 'pan')) return null;
     let base;
     const t = P.tool;
-    if (SELECT_TOOLS.includes(t) || S.fx) return null;
+    if (S.fx || t === 'move') return null;
+    if (t === 'select') { // the cell a rectangle selection starts from (hidden while a rectangle or a floating layer is being dragged)
+      const dr = S.drag;
+      if ((dr && (dr.kind === 'float' || dr.moved)) || h.x < 0 || h.y < 0 || h.x >= d.w || h.y >= d.h) return null;
+      return [h.x, h.y];
+    }
     if (t === 'pencil' || t === 'eraser' || t === 'line' || ((t === 'rect' || t === 'ellipse') && !P.shapeFilled)) {
       const fp = T.footprint(P.size, P.shape);
       base = [];
